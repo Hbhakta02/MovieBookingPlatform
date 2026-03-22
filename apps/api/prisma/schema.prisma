@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ShowTime {
+  id        String @id @default(cuid())
+  tmdbId    String
+  time      String
+  startDate String
+  endDate   String
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  tmdbId    String
+  showtime  String
+  tickets   Int
+  total     Int
+  createdAt DateTime @default(now())
+
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+
+  orders    Order[]
+}
+
+model AdminMovie {
+  id        String   @id @default(cuid())
+  title     String
+  tmdbId    String
+  status    MovieStatus @default(NOW_SHOWING)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+enum MovieStatus {
+  NOW_SHOWING
+  COMING_SOON
+}
